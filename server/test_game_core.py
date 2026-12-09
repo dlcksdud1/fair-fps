@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from server.game_core import BULLET_DAMAGE, BULLET_SPEED, MAX_HP, GameCore
 
@@ -6,6 +7,7 @@ from server.game_core import BULLET_DAMAGE, BULLET_SPEED, MAX_HP, GameCore
 class ProjectileTests(unittest.IsolatedAsyncioTestCase):
     async def fire(self, mode, muzzle, target):
         game = GameCore(mode)
+        game.phase = "playing"
         game.players = {player_id: game._new_player(player_id) for player_id in (1, 2)}
         game.players[1].update(x=muzzle[0] - 32.28, y=muzzle[1] - 9.0)
         game.players[2].update(x=target[0], y=target[1])
@@ -47,3 +49,23 @@ class ProjectileTests(unittest.IsolatedAsyncioTestCase):
         await game._advance_projectiles(shot.started + 0.5)
         self.assertEqual(game.players[2]["hp"], MAX_HP)
         self.assertFalse(game.projectiles)
+
+    async def test_respawn_from_previous_round_does_not_change_current_player(self):
+        game = GameCore("secure")
+        game.phase = "playing"
+        game.round_id = 2
+        game.players[1] = game._new_player(1)
+        game.players[1].update(x=900.0, y=800.0, hp=25, alive=False, ammo=3)
+        game.updated_at[1] = 12.0
+        game.reload_until[1] = 15.0
+
+        with patch("server.game_core.RESPAWN_SECONDS", 0):
+            await game._respawn(1, round_id=1)
+
+        self.assertEqual(game.players[1]["x"], 900.0)
+        self.assertEqual(game.players[1]["y"], 800.0)
+        self.assertEqual(game.players[1]["hp"], 25)
+        self.assertFalse(game.players[1]["alive"])
+        self.assertEqual(game.players[1]["ammo"], 3)
+        self.assertEqual(game.updated_at[1], 12.0)
+        self.assertEqual(game.reload_until[1], 15.0)

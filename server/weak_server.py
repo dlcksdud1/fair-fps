@@ -20,13 +20,25 @@ async def handle(ws: ServerConnection) -> None:
         await ws.close(code=1008, reason="use /ws")
         return
 
+    display_name = "Player"
+    try:
+        raw_join = await asyncio.wait_for(ws.recv(), timeout=10)
+        if isinstance(raw_join, str) and len(raw_join.encode("utf-8")) <= MAX_MESSAGE:
+            join_message = json.loads(raw_join)
+            if isinstance(join_message, dict) and join_message.get("type") == "join":
+                # This mode deliberately does not authenticate a name or session.
+                display_name = str(join_message.get("display_name", display_name))
+    except (asyncio.TimeoutError, json.JSONDecodeError, ConnectionClosed):
+        await ws.close(code=1008, reason="join required")
+        return
+
     async def send(message: dict) -> None:
         await ws.send(json.dumps(message, separators=(",", ":"), allow_nan=True))
 
-    async def close() -> None:
-        await ws.close(code=1008, reason="room full")
+    async def close(code: int = 1008, reason: str = "room full") -> None:
+        await ws.close(code=code, reason=reason)
 
-    player_id = await game.connect(send, close)
+    player_id = await game.connect(send, close, display_name=display_name)
     if player_id is None:
         return
     try:
