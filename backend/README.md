@@ -3,7 +3,7 @@
 This is the proposal-aligned Java 17 / Spring Boot / PostgreSQL WebSocket server. It provides two local profiles on the same game protocol:
 
 - Vulnerable (`ws://127.0.0.1:7777/ws`): accepts client-supplied positions and state, and does not enforce ammo or fire cooldown.
-- Secure (`ws://127.0.0.1:7778/ws`): computes movement from direction input, caps speed at 250 px/s, owns HP/ammo, enforces 24 rounds, one shot per 500 ms, 10 damage, unique `request_id`s, and logs/rejects invalid requests. Three rejected requests disconnect the session. Opponent ammo is omitted from secure snapshots.
+- Secure (`ws://127.0.0.1:7780/ws`): computes movement from direction input, caps speed at 250 px/s, owns HP/ammo, enforces 24 rounds, one shot per 500 ms, 10 damage, unique `request_id`s, and logs/rejects invalid requests. Three rejected requests disconnect the session. Opponent ammo is omitted from secure snapshots.
 
 ## Start
 
@@ -18,7 +18,7 @@ mvn spring-boot:run
 
 Use `vulnerable` instead of `secure` to start the vulnerable server. Java 17+ and Maven 3.6.3+ are required. The defaults use separate ports, so both profiles can run side by side.
 
-Read recent security events with `GET http://127.0.0.1:7778/api/admin/events`, sending `X-Admin-Key` with the configured key. Vulnerable mode uses port 7777; secure mode uses port 7778. Both bind to loopback for the proposal's local-only experiment requirement.
+Read recent security events with `GET http://127.0.0.1:7780/api/admin/events`, sending `X-Admin-Key` with the configured key. Vulnerable mode uses port 7777; Spring secure mode uses port 7780. Both bind to loopback for the proposal's local-only experiment requirement. The separate Python Godot game servers use weak port 7779 and secure port 7778, so the Spring secure backend and Python secure game server can run together without a port conflict. The Spring backend remains loopback-only; use the Python server LAN instructions in `../server/README.md` when connecting Godot from another PC.
 
 ## WebSocket message examples
 
