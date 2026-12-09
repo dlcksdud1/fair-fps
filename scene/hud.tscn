@@ -66,6 +66,23 @@ offset_bottom = 26.49
 grow_horizontal = 2
 text = "03:00"
 
+[node name="MatchStatusLabel" type="Label" parent="." unique_id=2037195401]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -220.0
+offset_top = 70.0
+offset_right = 220.0
+offset_bottom = 110.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_font_sizes/font_size = 24
+text = "상대 플레이어 접속 대기 중..."
+horizontal_alignment = 1
+
 [node name="GameOver" type="Control" parent="." unique_id=1805169400]
 visible = false
 layout_mode = 1

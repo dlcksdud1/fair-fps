@@ -598,6 +598,37 @@ scale = Vector2(1, 1.775)
 position = Vector2(4355, 608)
 scale = Vector2(1, 1.775)
 
+; Invisible perimeter collision keeps normal player movement inside the map.
+[node name="MapBoundaryLeft" parent="Walls" instance=ExtResource("2_v0l8b")]
+position = Vector2(19.65, 399.5)
+scale = Vector2(1, 48.921875)
+
+[node name="Sprite2D" parent="Walls/MapBoundaryLeft"]
+visible = false
+
+[node name="MapBoundaryRight" parent="Walls" instance=ExtResource("2_v0l8b")]
+position = Vector2(4396, 399.5)
+scale = Vector2(1, 48.921875)
+
+[node name="Sprite2D" parent="Walls/MapBoundaryRight"]
+visible = false
+
+[node name="MapBoundaryTop" parent="Walls" instance=ExtResource("2_v0l8b")]
+position = Vector2(2207.825, -1144.4)
+rotation = 4.712389
+scale = Vector2(1, 69.06797)
+
+[node name="Sprite2D" parent="Walls/MapBoundaryTop"]
+visible = false
+
+[node name="MapBoundaryBottom" parent="Walls" instance=ExtResource("2_v0l8b")]
+position = Vector2(2207.825, 1943.4)
+rotation = 4.712389
+scale = Vector2(1, 69.06797)
+
+[node name="Sprite2D" parent="Walls/MapBoundaryBottom"]
+visible = false
+
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=419584350]
 
 [node name="HUD" parent="CanvasLayer" unique_id=1722907877 instance=ExtResource("6_4j5ol")]

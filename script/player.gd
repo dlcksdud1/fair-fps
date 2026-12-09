@@ -1,5 +1,10 @@
 extends CharacterBody2D
 
+const MAP_MIN_X := 45.0
+const MAP_MAX_X := 4349.0
+const MAP_MIN_Y := -1108.0
+const MAP_MAX_Y := 1907.0
+
 @export var move_speed : float = 250.0
 @export var bullet_scene: PackedScene
 @export var max_hp: int = 100
@@ -23,6 +28,7 @@ var original_collision_layer: int
 var original_collision_mask: int
 var silver: int = 0
 var diamond: int = 0
+var name_tag: Label
 
 func _ready() -> void:
 	original_collision_layer = collision_layer
@@ -30,8 +36,25 @@ func _ready() -> void:
 	spawn_position = global_position
 	hp = max_hp
 	$Sprite2D.self_modulate = team_color
+	name_tag = Label.new()
+	name_tag.name = "PlayerName"
+	name_tag.top_level = true
+	name_tag.custom_minimum_size = Vector2(140, 24)
+	name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_tag.add_theme_color_override("font_color", Color.WHITE)
+	name_tag.add_theme_color_override("font_outline_color", Color.BLACK)
+	name_tag.add_theme_constant_override("outline_size", 4)
+	add_child(name_tag)
 	call_deferred("update_hud")
 	$PickupArea.area_entered.connect(_on_pickup_area_entered)
+
+func _process(_delta: float) -> void:
+	if name_tag != null:
+		name_tag.global_position = global_position + Vector2(-70, -70)
+
+func set_display_name(value: String) -> void:
+	if name_tag != null:
+		name_tag.text = value
 	
 func _physics_process(delta: float) -> void:
 	if is_dead:
@@ -46,7 +69,7 @@ func _physics_process(delta: float) -> void:
 		"NetworkManager"
 	)
 	
-	if network != null and network.match_ended:
+	if network != null and (network.match_ended or not network.match_started):
 		velocity = Vector2.ZERO
 		return
 		
@@ -54,6 +77,8 @@ func _physics_process(delta: float) -> void:
 		"move_left", "move_right", "move_up", "move_down")
 	velocity = direction * move_speed
 	move_and_slide()
+	global_position.x = clampf(global_position.x, MAP_MIN_X, MAP_MAX_X)
+	global_position.y = clampf(global_position.y, MAP_MIN_Y, MAP_MAX_Y)
 	
 	look_at(get_global_mouse_position())
 	
@@ -84,7 +109,7 @@ func shoot() -> void:
 	var network = get_tree().current_scene.get_node_or_null(
 		"NetworkManager"
 	)
-	if network != null and network.match_ended:
+	if network != null and (network.match_ended or not network.match_started):
 		return
 	
 	fire_timer = fire_cooldown
@@ -125,7 +150,7 @@ func reload() -> void:
 		"NetworkManager"
 	)
 	
-	if network == null or network.match_ended:
+	if network == null or network.match_ended or not network.match_started:
 		return
 		
 	print("[RELOAD] 서버에 재장전 요청")
