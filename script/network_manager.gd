@@ -7,7 +7,9 @@ var server_mode: int = 1
 const HOST := "127.0.0.1"
 const WEAK_WS_PORT := 7779
 const SECURE_WS_PORT := 7778
+const SIMULATOR_PROXY_PORT := 7781
 const SEND_INTERVAL := 0.05
+const PROXY_CONNECT_TIMEOUT := 1.0
 
 @onready var player1 = $"../Player"
 @onready var player2 = $"../Player2"
@@ -28,6 +30,11 @@ var network_coins: Dictionary = {}
 var pending_coins: Dictionary = {}
 var match_ended: bool = false
 var match_started: bool = false
+var proxy_connecting: bool = false
+var proxy_connect_elapsed: float = 0.0
+var using_proxy: bool = false
+var direct_host: String = HOST
+var direct_port: int = SECURE_WS_PORT
 
 func _ready() -> void:
 	player1.is_local_player = false
@@ -45,6 +52,18 @@ func _process(delta: float) -> void:
 		return
 	websocket.poll()
 	receive_websocket_messages()
+	if proxy_connecting:
+		if websocket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			proxy_connecting = false
+			using_proxy = true
+		elif websocket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
+			_connect_direct_server()
+			return
+		else:
+			proxy_connect_elapsed += delta
+			if proxy_connect_elapsed >= PROXY_CONNECT_TIMEOUT:
+				_connect_direct_server()
+				return
 	if websocket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
 		if connection_started:
 			connection_started = false
@@ -63,7 +82,7 @@ func _process(delta: float) -> void:
 		})
 		if join_error == OK:
 			join_sent = true
-			lobby_status.text = "서버 입장 확인 중..."
+			lobby_status.text = "시뮬레이터 프록시를 통해 입장 확인 중..." if using_proxy else "서버 입장 확인 중..."
 
 	if my_id == 0 or match_ended or not match_started:
 		return
@@ -127,7 +146,7 @@ func _create_lobby() -> void:
 	server_picker.item_selected.connect(_on_server_selected)
 	content.add_child(server_picker)
 	lobby_status = Label.new()
-	lobby_status.text = "서버 모드를 선택해 접속하세요."
+	lobby_status.text = "시뮬레이터 프록시가 실행 중이면 자동으로 경유합니다."
 	lobby_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(lobby_status)
 	join_button = Button.new()
@@ -162,7 +181,25 @@ func _join_server() -> void:
 	# For another PC on the same LAN, uncomment this and use the server PC's LAN IPv4 address.
 	# host = "192.168.0.10"
 	var port := WEAK_WS_PORT if server_mode == 0 else SECURE_WS_PORT
-	var error := websocket.connect_to_url("ws://%s:%d/ws" % [host, port])
+	direct_host = host
+	direct_port = port
+	proxy_connecting = true
+	proxy_connect_elapsed = 0.0
+	using_proxy = false
+	var error := websocket.connect_to_url("ws://127.0.0.1:%d/ws" % SIMULATOR_PROXY_PORT)
+	if error != OK:
+		_connect_direct_server()
+		return
+	connection_started = true
+	join_button.disabled = true
+	lobby_status.text = "시뮬레이터 프록시 확인 중..."
+
+func _connect_direct_server() -> void:
+	proxy_connecting = false
+	using_proxy = false
+	websocket = WebSocketPeer.new()
+	join_sent = false
+	var error := websocket.connect_to_url("ws://%s:%d/ws" % [direct_host, direct_port])
 	if error != OK:
 		connection_started = false
 		lobby_layer.show()
@@ -171,7 +208,8 @@ func _join_server() -> void:
 		return
 	connection_started = true
 	join_button.disabled = true
-	lobby_status.text = "서버 연결 중..."
+	lobby_status.text = "시뮬레이터 프록시가 없어 선택한 서버에 직접 연결 중..."
+
 
 func receive_websocket_messages() -> void:
 	while websocket.get_available_packet_count() > 0:

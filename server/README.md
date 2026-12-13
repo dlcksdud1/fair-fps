@@ -13,7 +13,7 @@ Both use 100 HP, 25 damage per hit, 12 rounds, 0.2-second fire interval, 1.5-sec
 
 Clients send `move_input` messages with `dx`, `dy`, and `rotation`; the servers compute player positions using server time and the shared movement speed. The secure server rejects oversized input vectors and ignores client coordinates. The weak server trusts the vector magnitude and still accepts legacy client-supplied coordinates, so altered inputs can demonstrate speed and teleport cheats.
 
-Invisible perimeter colliders and server bounds keep normal movement inside the map. Weak mode still accepts direct coordinates, so a forged position can bypass interior walls while remaining within the map boundary.
+When the local cheat simulator proxy is listening on `127.0.0.1:7781`, Godot detects and uses it automatically at the next connection; otherwise Godot connects directly to the selected server. The proxy can replace that player’s movement input with direct `position` updates to pass through walls and add a `wall_penetration` shot field. The weak server accepts these values; the secure server rejects them and applies its violation policy. Invisible perimeter colliders in `scene/main.tscn` keep ordinary movement inside the map on both servers; weak-server direct `position` updates intentionally bypass them for the wall-pass demonstration.
 
 The secure server allows a 100 px coin pickup distance to match Godot's pickup collision area and movement update delay. A distance rejection is logged as `[PICKUP REJECTED]` and does not count toward the three-strike disconnect rule.
 

@@ -6,3 +6,6 @@
 .gradle/
 /server/java_tcp_prototype/build/
 /server/fairfps.sqlite3*
+/tools/build/
+/tools/dist/
+/tools/*.spec

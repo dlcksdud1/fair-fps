@@ -13,3 +13,5 @@ Open this directory in Godot. The main scene is `scene/main.tscn`. A simple lobb
 - `backend/`: Spring Boot backend with secure and vulnerable profiles
 
 See [server/README.md](server/README.md) for setup and run commands.
+
+The [cheat simulator](tools/README.md) proxies an existing Godot player through `127.0.0.1:7781` and modifies that player’s outgoing values for weak-versus-secure server experiments.

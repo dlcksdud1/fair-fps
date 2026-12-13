@@ -77,8 +77,9 @@ func _physics_process(delta: float) -> void:
 		"move_left", "move_right", "move_up", "move_down")
 	velocity = direction * move_speed
 	move_and_slide()
-	global_position.x = clampf(global_position.x, MAP_MIN_X, MAP_MAX_X)
-	global_position.y = clampf(global_position.y, MAP_MIN_Y, MAP_MAX_Y)
+	if network == null or not network.using_proxy:
+		global_position.x = clampf(global_position.x, MAP_MIN_X, MAP_MAX_X)
+		global_position.y = clampf(global_position.y, MAP_MIN_Y, MAP_MAX_Y)
 	
 	look_at(get_global_mouse_position())
 	

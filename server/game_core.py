@@ -537,8 +537,10 @@ class GameCore:
             x, y, rotation = (self._number(message.get(key)) for key in ("x", "y", "rotation"))
             if x is None or y is None or rotation is None:
                 return
-            x = min(max(x, MAP_MIN_X), MAP_MAX_X)
-            y = min(max(y, MAP_MIN_Y), MAP_MAX_Y)
+            # Only the weak server honors the simulator's explicit noclip position flag.
+            if message.get("noclip") is not True:
+                x = min(max(x, MAP_MIN_X), MAP_MAX_X)
+                y = min(max(y, MAP_MIN_Y), MAP_MAX_Y)
             player.update(x=x, y=y, rotation=math.atan2(math.sin(rotation), math.cos(rotation)))
             if "hp" in message:
                 player["hp"] = max(0, min(MAX_HP, int(self._number(message["hp"]) or 0)))
