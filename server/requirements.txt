@@ -1,1 +1,3 @@
 websockets==17.4
+fastapi==0.128.8
+uvicorn==0.39.0

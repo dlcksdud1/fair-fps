@@ -59,3 +59,7 @@ New-NetFirewallRule -DisplayName "FairFPS Secure Python WebSocket" -Direction In
 Use port `7779` and a different rule name when testing the weak server. Configure Python bind address and ports with `FAIR_FPS_HOST` (default `0.0.0.0`), `FAIR_FPS_SECURE_WS_PORT` (default `7778`), and `FAIR_FPS_WEAK_WS_PORT` (default `7779`). The Spring backend is separate, uses PostgreSQL, and does not serve the Godot game. It uses `127.0.0.1:7780` in secure mode and `127.0.0.1:7777` in vulnerable mode. Internet connections from outside the LAN also require router port forwarding and an appropriate public deployment setup.
 
 Both servers move bullets at 700 px/s and apply damage when a bullet reaches a player's collision rectangle. Bullets stop at the map walls or expire at their range limit. The weak server also retains its older `move`, `shoot`, `reload`, and `state` aliases.
+
+## 관리자 대시보드
+
+플레이어와 보안 이벤트를 조회하고 밴을 해제하는 화면은 `admin/`에 있습니다. 실행 절차와 관리자 키 설정은 [관리자 안내](../admin/README.md)를 참고하세요. Python API는 `127.0.0.1:8000`에만 바인딩하세요. 게임 서버와 다른 DB 파일을 쓰지 않도록 `FAIR_FPS_DATABASE_PATH` 설정도 맞춰야 합니다.

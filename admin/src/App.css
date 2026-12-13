@@ -1,0 +1,153 @@
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: radial-gradient(
+        ellipse at top,
+        #17253d,
+        #0b1120 65%
+    );
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.shield-icon {
+    display: inline-flex;
+    padding: 20px;
+    border-radius: 20px;
+    background: #172d45;
+    color: #38bdf8;
+}
+
+.login-header h1 {
+    margin: 20px 0 8px;
+    letter-spacing: 2px;
+    font-size: 28px;
+}
+
+.login-header p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.login-card {
+    padding: 28px;
+    background: #151e30;
+    border: 1px solid #263449;
+    border-radius: 16px;
+}
+
+.login-card h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.login-description {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.login-card label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.input-group:focus-within {
+    border-color: #38bdf8;
+}
+
+.input-group input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border: none;
+    outline: none;
+    color: #f1f5f9;
+    background: transparent;
+}
+
+.eye-button {
+    display: flex;
+    padding: 12px;
+    border: none;
+    color: #94a3b8;
+    background: transparent;
+}
+
+.login-button,
+.logout-button {
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    background: #2563eb;
+    font-weight: bold;
+}
+
+.login-button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.login-button:hover,
+.logout-button:hover {
+    background: #1d4ed8;
+}
+
+.login-button:disabled {
+    opacity: 0.5;
+}
+
+.error-message {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #7f1d1d;
+    border-radius: 8px;
+    background: #450a0a;
+    color: #fca5a5;
+    font-size: 14px;
+}
+
+.security-notice {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+footer {
+    margin-top: 24px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.dashboard {
+    padding: 40px;
+}
